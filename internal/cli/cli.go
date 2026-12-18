@@ -9,9 +9,9 @@ import (
 	"github.com/alecthomas/kong"
 	"github.com/dl-alexandre/cli-template/internal/api"
 	"github.com/dl-alexandre/cli-template/internal/config"
-	fleetcmd "github.com/dl-alexandre/cli-template/internal/fleetcmd"
 	"github.com/dl-alexandre/cli-template/internal/output"
 	"github.com/dl-alexandre/cli-tools/cache"
+	fleetcmd "github.com/dl-alexandre/cli-tools/command"
 	"github.com/mattn/go-isatty"
 )
 
