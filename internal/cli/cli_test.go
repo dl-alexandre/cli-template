@@ -1,8 +1,12 @@
 package cli
 
 import (
+	"bytes"
 	"os"
+	"strings"
 	"testing"
+
+	"github.com/alecthomas/kong"
 )
 
 func TestGlobals_AfterApply(t *testing.T) {
@@ -97,15 +101,39 @@ func TestSearchCmd_Validation(t *testing.T) {
 	}
 }
 
-func TestCompletionCmd_Shells(t *testing.T) {
-	validShells := []string{"bash", "zsh", "fish", "powershell"}
+func TestBashCompletionRegistersCommands(t *testing.T) {
+	var output bytes.Buffer
+	parser, err := kong.New(&CLI{}, kong.Name("cli-template"), kong.Writers(&output, &output), kong.Vars{"version": "test"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, err := parser.Parse([]string{"completion", "bash"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := ctx.Run(); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(output.String(), "complete -") || !strings.Contains(output.String(), "version") {
+		t.Fatalf("missing completion registration: %s", output.String())
+	}
+}
 
-	for _, shell := range validShells {
-		t.Run(shell, func(t *testing.T) {
-			cmd := &CompletionCmd{Shell: shell}
-			// Just ensure shell value is set
-			if cmd.Shell != shell {
-				t.Errorf("expected shell %s, got %s", shell, cmd.Shell)
+func TestGenericCommandsReturnErrorsWithoutClient(t *testing.T) {
+	globals := &Globals{Format: "json"}
+	tests := []struct {
+		name string
+		run  func() error
+	}{
+		{"list", func() error { return (&ListCmd{Limit: 20}).Run(globals) }},
+		{"get", func() error { return (&GetCmd{ID: "123"}).Run(globals) }},
+		{"search", func() error { return (&SearchCmd{Query: "example", Limit: 10}).Run(globals) }},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			err := tt.run()
+			if err == nil || !strings.Contains(err.Error(), "API client is not initialized") {
+				t.Fatalf("command error = %v, want actionable nil-client error", err)
 			}
 		})
 	}

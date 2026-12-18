@@ -1,30 +1,21 @@
 # Post-Template Setup Guide
 
-Congratulations on creating a project from the Go CLI Template! This guide covers the essential setup steps to get your CLI working with automated releases.
+This guide covers the steps after `./scripts/setup.sh` configures a project from the Go CLI template.
 
 ## Quick Verification
 
 After running `./scripts/setup.sh`, verify everything works:
 
-### ⚠️ Critical: Update Module Path
+### Verify the generated module path
 
-The template uses `github.com/dl-alexandre/go-cli-template` as its module path. You **must** change this to your own module path:
+The setup script changes the module path and internal imports to `github.com/<owner>/<repository>`, using the values entered in the prompts. Verify the module and refresh dependencies:
 
 ```bash
-# Edit go.mod
-sed -i '' 's|github.com/dl-alexandre/go-cli-template|github.com/YOUR_USERNAME/YOUR_REPO|g' go.mod
-
-# Update all imports in Go files
-find . -name "*.go" -type f -exec sed -i '' 's|github.com/dl-alexandre/go-cli-template|github.com/YOUR_USERNAME/YOUR_REPO|g' {} \;
-
-# Tidy modules
+head -n 1 go.mod
 go mod tidy
 ```
 
-Or manually:
-1. Open `go.mod` and change the module path
-2. Update all `import` statements in `cmd/`, `internal/` that reference the old path
-3. Run `go mod tidy`
+If you changed the owner or repository name after running setup, run `go mod edit -module=github.com/<owner>/<repository>`, update matching Go imports, then run `go mod tidy`.
 
 ### Build and Test
 
@@ -202,7 +193,7 @@ goreleaser release --snapshot --clean --skip-publish
 
 ## Support
 
-- **Template issues**: https://github.com/dl-alexandre/go-cli-template/issues
+- **Template issues**: https://github.com/dl-alexandre/cli-template/issues
 - **Your project issues**: Create issues in your own repository
 - **Kong docs**: https://github.com/alecthomas/kong
 - **GoReleaser docs**: https://goreleaser.com

@@ -17,59 +17,63 @@
 - **Shell Completions**: Bash, Zsh, Fish, and PowerShell completion support
 - **Release Automation**: GoReleaser configuration for automated releases
 
-## Installation
+## Installation after generating your CLI
 
-### Homebrew (macOS/Linux)
+This repository is a scaffold. Do not install the `cli-template` binary as your application. After running the setup script, replacing the module/project values, and publishing a release, the generated CLI can be installed with the commands below.
+
+### Homebrew (macOS/Linux, after configuring GoReleaser)
 
 ```bash
-brew tap {{OWNER}}/{{APPNAME}}
+brew tap {{OWNER}}/homebrew-tap
 brew install {{APPNAME}}
 ```
 
-### Go Install
+### Go install
 
 ```bash
-go install github.com/{{OWNER}}/{{APPNAME}}/cmd/{{APPNAME}}@latest
+go install github.com/{{OWNER}}/{{REPO_NAME}}/cmd/{{APPNAME}}@latest
 ```
 
 ### Binary Download
 
 Download the appropriate binary for your platform from the [releases page](https://github.com/{{OWNER}}/{{REPO_NAME}}/releases).
 
-## Quick Start
+## Quick start: create a CLI from this template
 
 ### Creating from Template
 
-1. Click the green **"Use this template"** button on GitHub, or clone and run:
+1. Click **Use this template** on the [cli-template repository](https://github.com/dl-alexandre/cli-template), or clone the template and run its setup script:
    ```bash
-   git clone https://github.com/{{OWNER}}/{{APPNAME}}.git my-cli
+   git clone https://github.com/dl-alexandre/cli-template.git my-cli
    cd my-cli
    ./scripts/setup.sh
    ```
 
-2. Follow the setup prompts, then see **[SETUP_GUIDE.md](SETUP_GUIDE.md)** for:
-   - GitHub repository configuration
-   - Enabling automated releases
-   - First release checklist
-   - pkg.go.dev registration
+2. Enter your owner, app name, repository name, and description. The script updates the Go module/import paths and renames `cmd/cli-template` to `cmd/<app-name>`.
+
+3. Build and run the generated command:
+   ```bash
+   go mod tidy
+   make build
+   ./bin/<app-name> --help
+   ```
+
+4. See **[SETUP_GUIDE.md](SETUP_GUIDE.md)** for GitHub Actions permissions, release setup, and publishing instructions.
 
 ### Example Commands
 
 ```bash
-# Show help
-{{APPNAME}} --help
+# Show help for the generated command
+<app-name> --help
 
-# List resources
-{{APPNAME}} list
+# The scaffold's generic example API commands require a configured API URL
+<app-name> --api-url https://api.example.com list
 
-# Get a specific resource
-{{APPNAME}} get <id>
-
-# Search resources
-{{APPNAME}} search "query"
+# Replace the example API methods with your own endpoints before shipping
+<app-name> get <id>
 
 # Show version
-{{APPNAME}} version
+<app-name> version
 ```
 
 ## Configuration
