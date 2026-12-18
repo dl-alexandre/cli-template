@@ -4,9 +4,12 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"strings"
 
+	"github.com/alecthomas/kong"
 	"github.com/dl-alexandre/cli-template/internal/api"
 	"github.com/dl-alexandre/cli-template/internal/config"
+	fleetcmd "github.com/dl-alexandre/cli-template/internal/fleetcmd"
 	"github.com/dl-alexandre/cli-template/internal/output"
 	"github.com/dl-alexandre/cli-tools/cache"
 	"github.com/mattn/go-isatty"
@@ -27,7 +30,7 @@ type CLI struct {
 // Globals contains global flags available to all commands
 type Globals struct {
 	ConfigFile string `help:"Config file path" short:"c" env:"cli-template_CONFIG"`
-	APIURL     string `help:"API base URL" env:"cli-template_API_URL"`
+	APIURL     string `name:"api-url" aliases:"apiurl" help:"API base URL" env:"cli-template_API_URL"`
 	Timeout    int    `help:"Request timeout in seconds" default:"30" env:"cli-template_TIMEOUT"`
 	NoCache    bool   `help:"Disable caching" env:"cli-template_NO_CACHE"`
 	CacheDir   string `help:"Cache directory" env:"cli-template_CACHE_DIR"`
@@ -101,6 +104,12 @@ type ListCmd struct {
 }
 
 func (c *ListCmd) Run(globals *Globals) error {
+	if globals == nil || globals.Client == nil {
+		return fmt.Errorf("API client is not initialized; configure --api-url or a config file")
+	}
+	if c.Limit < 1 || c.Offset < 0 {
+		return fmt.Errorf("limit must be positive and offset must not be negative")
+	}
 	ctx := context.Background()
 	items, err := globals.Client.List(ctx, c.Limit, c.Offset)
 	if err != nil {
@@ -117,6 +126,12 @@ type GetCmd struct {
 }
 
 func (c *GetCmd) Run(globals *Globals) error {
+	if globals == nil || globals.Client == nil {
+		return fmt.Errorf("API client is not initialized; configure --api-url or a config file")
+	}
+	if strings.TrimSpace(c.ID) == "" {
+		return fmt.Errorf("resource ID cannot be empty")
+	}
 	ctx := context.Background()
 	item, err := globals.Client.Get(ctx, c.ID)
 	if err != nil {
@@ -134,6 +149,15 @@ type SearchCmd struct {
 }
 
 func (c *SearchCmd) Run(globals *Globals) error {
+	if globals == nil || globals.Client == nil {
+		return fmt.Errorf("API client is not initialized; configure --api-url or a config file")
+	}
+	if strings.TrimSpace(c.Query) == "" {
+		return fmt.Errorf("search query cannot be empty")
+	}
+	if c.Limit < 1 {
+		return fmt.Errorf("limit must be positive")
+	}
 	ctx := context.Background()
 	items, err := globals.Client.Search(ctx, c.Query, c.Limit)
 	if err != nil {
@@ -159,22 +183,6 @@ type CompletionCmd struct {
 }
 
 // Run generates and prints the completion script
-func (c *CompletionCmd) Run(globals *Globals) error {
-	// Kong doesn't export completion types directly, so we use the parser's completion
-	// For now, print a helpful message with manual installation instructions
-	switch c.Shell {
-	case "bash":
-		fmt.Println("# Add this to your ~/.bashrc:")
-		fmt.Println("# eval $(" + BinaryName + " completion bash)")
-	case "zsh":
-		fmt.Println("# Add this to your ~/.zshrc:")
-		fmt.Println("# eval $(" + BinaryName + " completion zsh)")
-	case "fish":
-		fmt.Println("# Add this to your ~/.config/fish/config.fish:")
-		fmt.Println("# " + BinaryName + " completion fish | source")
-	case "powershell":
-		fmt.Println("# Add this to your PowerShell profile:")
-		fmt.Println("# Invoke-Expression (& " + BinaryName + " completion powershell)")
-	}
-	return nil
+func (c *CompletionCmd) Run(ctx *kong.Context) error {
+	return fleetcmd.Complete(ctx, c.Shell)
 }

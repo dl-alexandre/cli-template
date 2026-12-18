@@ -7,6 +7,7 @@ import (
 
 	"github.com/alecthomas/kong"
 	"github.com/dl-alexandre/cli-template/internal/cli"
+	fleetcmd "github.com/dl-alexandre/cli-template/internal/fleetcmd"
 	"github.com/dl-alexandre/cli-tools/cache"
 	cliver "github.com/dl-alexandre/cli-tools/version"
 )
@@ -18,6 +19,11 @@ var (
 )
 
 func main() {
+	(fleetcmd.Config{
+		Name: "cli-template", Version: version, Repository: "dl-alexandre/cli-template",
+		Model: func() any { return &cli.CLI{} },
+	}).Start()
+
 	// Set version info in cli-tools
 	cliver.Version = version
 	cliver.GitCommit = gitCommit
@@ -25,7 +31,7 @@ func main() {
 	cliver.BinaryName = "cli-template"
 
 	var c cli.CLI
-	ctx := kong.Parse(&c,
+	ctx := fleetcmd.Parse(&c,
 		kong.Name("cli-template"),
 		kong.Description("Production-ready Go CLI template with Kong, Viper, caching, and GoReleaser"),
 		kong.UsageOnError(),
@@ -54,7 +60,7 @@ func main() {
 	}()
 
 	if err := ctx.Run(&c.Globals); err != nil {
-		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		fleetcmd.Report(err, fleetcmd.MachineOutput(os.Args[1:], true))
 		os.Exit(1)
 	}
 }

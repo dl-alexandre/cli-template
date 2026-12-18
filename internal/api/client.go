@@ -72,6 +72,9 @@ func NewClient(opts ClientOptions) *Client {
 
 // List retrieves a paginated list of items
 func (c *Client) List(ctx context.Context, limit, offset int) (*ListResponse, error) {
+	if c == nil || c.client == nil {
+		return nil, fmt.Errorf("API client is not initialized; configure --api-url or a config file")
+	}
 	resp, err := c.client.R().
 		SetContext(ctx).
 		SetQueryParam("limit", fmt.Sprintf("%d", limit)).
@@ -96,6 +99,9 @@ func (c *Client) List(ctx context.Context, limit, offset int) (*ListResponse, er
 
 // Get retrieves a single item by ID
 func (c *Client) Get(ctx context.Context, id string) (*Item, error) {
+	if c == nil || c.client == nil {
+		return nil, fmt.Errorf("API client is not initialized; configure --api-url or a config file")
+	}
 	resp, err := c.client.R().
 		SetContext(ctx).
 		SetPathParam("id", id).
@@ -123,6 +129,9 @@ func (c *Client) Get(ctx context.Context, id string) (*Item, error) {
 
 // Search searches for items matching the query
 func (c *Client) Search(ctx context.Context, query string, limit int) (*ListResponse, error) {
+	if c == nil || c.client == nil {
+		return nil, fmt.Errorf("API client is not initialized; configure --api-url or a config file")
+	}
 	resp, err := c.client.R().
 		SetContext(ctx).
 		SetQueryParam("q", query).

@@ -32,6 +32,19 @@ reponame=${reponame:-$appname}
 read -p "Short description [$DEFAULT_DESCRIPTION]: " description
 description=${description:-$DEFAULT_DESCRIPTION}
 
+if [[ ! "$owner" =~ ^[A-Za-z0-9_.-]+$ ]]; then
+    echo -e "${RED}Owner must contain only letters, numbers, dots, underscores, or hyphens.${NC}"
+    exit 1
+fi
+if [[ ! "$reponame" =~ ^[A-Za-z0-9_.-]+$ ]]; then
+    echo -e "${RED}Repository name must contain only letters, numbers, dots, underscores, or hyphens.${NC}"
+    exit 1
+fi
+if [[ ! "$appname" =~ ^[a-z][a-z0-9-]*$ ]]; then
+    echo -e "${RED}App name must start with a lowercase letter and contain only lowercase letters, numbers, or hyphens.${NC}"
+    exit 1
+fi
+
 echo ""
 echo -e "${YELLOW}Setting up project with:${NC}"
 echo "  Owner:        $owner"
@@ -75,22 +88,26 @@ echo -e "${YELLOW}Replacing placeholders...${NC}"
 replace_in_files() {
     local placeholder="$1"
     local value="$2"
+    local replacement="${value//\\/\\\\}"
+    replacement="${replacement//&/\\&}"
+    replacement="${replacement//|/\\|}"
     
     # Find and replace in all files except this script
     find . -type f \
         -not -path "./.git/*" \
         -not -path "./scripts/setup.sh" \
+        -not -path "./cli-template" \
         -not -path "./dist/*" \
         -not -path "./bin/*" \
-        -exec grep -l "$placeholder" {} \; | while read -r file; do
+        -exec grep -lF "$placeholder" {} \; | while IFS= read -r file; do
         
         # Handle different OS sed commands
         if [[ "$OSTYPE" == "darwin"* ]]; then
             # macOS
-            sed -i '' "s/$placeholder/$value/g" "$file"
+            sed -i '' "s|$placeholder|$replacement|g" "$file"
         else
             # Linux
-            sed -i "s/$placeholder/$value/g" "$file"
+            sed -i "s|$placeholder|$replacement|g" "$file"
         fi
     done
 }
@@ -101,10 +118,23 @@ replace_in_files "{{APPNAME}}" "$appname"
 replace_in_files "{{REPO_NAME}}" "$reponame"
 replace_in_files "{{DESCRIPTION}}" "$description"
 
+# Update the template's concrete identity and Go module path as well as its
+# {{...}} documentation placeholders.
+replace_in_files "cli-template" "$appname"
+replace_in_files "dl-alexandre/$appname" "$owner/$reponame"
+replace_in_files "GitHubRepo = \"$appname\"" "GitHubRepo = \"$reponame\""
+
+if command -v go >/dev/null 2>&1; then
+    go mod edit -module="github.com/$owner/$reponame"
+else
+    echo -e "${RED}Go is required to update the module path.${NC}"
+    exit 1
+fi
+
 # Rename cmd directory
-if [ -d "cmd/{{APPNAME}}" ]; then
-    mv "cmd/{{APPNAME}}" "cmd/$appname"
-    echo -e "${GREEN}Renamed cmd/{{APPNAME}} to cmd/$appname${NC}"
+if [ -d "cmd/cli-template" ] && [ "$appname" != "cli-template" ]; then
+    mv "cmd/cli-template" "cmd/$appname"
+    echo -e "${GREEN}Renamed cmd/cli-template to cmd/$appname${NC}"
 fi
 
 echo ""

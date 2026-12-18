@@ -76,7 +76,7 @@ A comprehensive Go CLI template using Kong, designed based on patterns from 9 ex
 ## Project Structure
 
 ```
-go-cli-template/
+cli-template/
 ├── cmd/{{APPNAME}}/              # Entry point (renamed by setup)
 │   └── main.go
 ├── internal/
@@ -126,7 +126,7 @@ Files use these placeholders (replaced by `scripts/setup.sh`):
 
 ### Option 1: GitHub "Use this template" Button (Recommended)
 
-1. Go to https://github.com/dl-alexandre/go-cli-template
+1. Go to https://github.com/dl-alexandre/cli-template
 2. Click the green **"Use this template"** button
 3. Create your new repository
 4. Clone your new repo and run `./scripts/setup.sh`
@@ -136,7 +136,7 @@ Files use these placeholders (replaced by `scripts/setup.sh`):
 If you clone the template directly, the setup script will detect the template's git history and offer to reset it:
 
 ```bash
-git clone https://github.com/dl-alexandre/go-cli-template.git my-new-cli
+git clone https://github.com/dl-alexandre/cli-template.git my-new-cli
 cd my-new-cli
 ./scripts/setup.sh
 # Setup will ask: "Remove template git history now? (recommended) (Y/n):"
